@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Smoke — Rashidiya Grill</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coal: #0d0b09;
+    --ash: #1a1612;
+    --ember: #c8410a;
+    --flame: #e8650a;
+    --gold: #c9a84c;
+    --cream: #f5ede0;
+    --smoke: #2a2420;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--coal);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 24px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to bottom, rgba(13,11,9,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--gold);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  .nav-cta {
+    background: var(--ember);
+    color: white !important;
+    opacity: 1 !important;
+    padding: 10px 24px !important;
+    border-radius: 2px;
+    transition: background 0.3s !important;
+  }
+
+  .nav-cta:hover { background: var(--flame) !important; }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 30% 60%, rgba(200,65,10,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 40%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      linear-gradient(160deg, #0d0b09 0%, #1a0e08 50%, #0d0b09 100%);
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, transparent 1px, transparent 80px, rgba(255,255,255,0.015) 80px);
+  }
+
+  .hero-content {
+    position: relative;
+    text-align: center;
+    z-index: 2;
+  }
+
+  .hero-tag {
+    font-size: 12px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 12vw, 160px);
+    line-height: 0.9;
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title span {
+    display: block;
+    color: var(--ember);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(40px, 6vw, 80px);
+    letter-spacing: 8px;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-top: 24px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .hero-divider {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 40px auto 0;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .hero-scroll {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  /* ABOUT */
+  .about {
+    padding: 140px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .about-label {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 20px;
+  }
+
+  .about-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 28px;
+  }
+
+  .about-title em { color: var(--gold); font-style: italic; }
+
+  .about-text {
+    font-size: 15px;
+    line-height: 1.9;
+    opacity: 0.65;
+    margin-bottom: 20px;
+  }
+
+  .about-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--ember);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-top: 4px;
+  }
+
+  .about-visual {
+    position: relative;
+    height: 500px;
+  }
+
+  .about-card {
+    position: absolute;
+    background: var(--ash);
+    border: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+  }
+
+  .about-card-1 {
+    width: 75%;
+    height: 75%;
+    top: 0;
+    right: 0;
+    background: linear-gradient(135deg, #1a0e08, #2a1a10);
+  }
+
+  .about-card-2 {
+    width: 50%;
+    height: 45%;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(135deg, #0d0b09, #1a1208);
+    border-color: rgba(200,65,10,0.2);
+    font-size: 50px;
+  }
+
+  .about-card-badge {
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    background: var(--ember);
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: white;
+  }
+
+  .about-card-badge small {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* MENU */
+  .menu-section {
+    padding: 120px 60px;
+    background: var(--ash);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu-section::before {
+    content: 'MENU';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 300px;
+    color: rgba(255,255,255,0.02);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 5vw, 64px);
+    font-weight: 300;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .menu-item {
+    background: var(--coal);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+    cursor: default;
+  }
+
+  .menu-item::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--ember);
+    transition: width 0.4s;
+  }
+
+  .menu-item:hover::before { width: 100%; }
+  .menu-item:hover { transform: translateY(-4px); }
+
+  .menu-emoji { font-size: 36px; margin-bottom: 16px; display: block; }
+
+  .menu-item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .menu-item-desc {
+    font-size: 13px;
+    opacity: 0.5;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .menu-item-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  .menu-item-price span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    opacity: 0.5;
+    margin-left: 4px;
+  }
+
+  .menu-tag {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: var(--ember);
+    color: white;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+  }
+
+  /* EXPERIENCE */
+  .experience {
+    padding: 140px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    margin-top: 80px;
+  }
+
+  .exp-item {
+    padding: 40px 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .exp-item:hover { border-color: rgba(200,65,10,0.3); }
+
+  .exp-icon {
+    font-size: 40px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .exp-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .exp-desc {
+    font-size: 13px;
+    opacity: 0.5;
+    line-height: 1.7;
+  }
+
+  /* BOOKING */
+  .booking {
+    padding: 120px 60px;
+    background: var(--ash);
+    position: relative;
+    overflow: hidden;
+    id: booking;
+  }
+
+  .booking::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--ember), transparent);
+  }
+
+  .booking-inner {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .booking-form {
+    margin-top: 60px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-group.full { grid-column: span 2; }
+
+  .form-group label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.8;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--cream);
+    padding: 16px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s, background 0.3s;
+    border-radius: 2px;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--ember);
+    background: rgba(200,65,10,0.05);
+  }
+
+  .form-group select option { background: var(--coal); }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 20px;
+    background: var(--ember);
+    color: white;
+    border: none;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background 0.3s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--flame);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+
+  .submit-btn:hover::before { transform: translateX(0); }
+  .submit-btn span { position: relative; z-index: 1; }
+  .submit-btn:active { transform: scale(0.99); }
+
+  /* SUCCESS MESSAGE */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 60px 40px;
+    border: 1px solid rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.05);
+    margin-top: 30px;
+  }
+
+  .success-msg.show { display: block; animation: fadeUp 0.6s forwards; }
+
+  .success-icon { font-size: 60px; margin-bottom: 20px; }
+
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .success-text { font-size: 14px; opacity: 0.6; line-height: 1.8; }
+
+  /* FOOTER */
+  footer {
+    padding: 80px 60px 40px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .footer-desc {
+    font-size: 13px;
+    opacity: 0.4;
+    line-height: 1.8;
+    max-width: 300px;
+  }
+
+  .footer-heading {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin-bottom: 20px;
+  }
+
+  .footer-links { list-style: none; }
+
+  .footer-links li {
+    font-size: 14px;
+    opacity: 0.5;
+    margin-bottom: 10px;
+    transition: opacity 0.3s;
+    cursor: default;
+  }
+
+  .footer-links li:hover { opacity: 1; }
+
+  .footer-bottom {
+    padding: 24px 60px;
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.3;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.8s, transform 0.8s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* FIRE PARTICLES */
+  .particles {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    bottom: -20px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ember);
+    animation: rise linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(0) scale(1); }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.3; }
+    100% { opacity: 0; transform: translateY(-200px) scale(0.3) translateX(20px); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .about { grid-template-columns: 1fr; padding: 80px 24px; gap: 60px; }
+    .about-visual { height: 300px; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .menu-section { padding: 80px 24px; }
+    .exp-grid { grid-template-columns: 1fr 1fr; }
+    .experience { padding: 80px 24px; }
+    .booking { padding: 80px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: span 1; }
+    footer { grid-template-columns: 1fr; padding: 60px 24px 40px; }
+    .footer-bottom { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">EMBER & SMOKE</div>
+  <ul class="nav-links">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#booking" class="nav-cta">Reserve</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Est. 2019 · Al Rashidiya, Ajman</p>
+    <h1 class="hero-title">
+      EMBER
+      <span>& Smoke</span>
+    </h1>
+    <p class="hero-sub">Where fire meets flavour · Premium Grill House</p>
+    <div class="hero-divider"></div>
+    <p class="hero-scroll">Scroll to explore</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="reveal">
+    <p class="about-label">Our Story</p>
+    <h2 class="about-title">
+      Crafted by<br>
+      <em>fire & passion</em>
+    </h2>
+    <p class="about-text">
+      Born in the heart of Rashidiya, Ember & Smoke was built on one obsession — the perfect char. Every cut of meat is hand-selected, every marinade is a family secret passed down through generations.
+    </p>
+    <p class="about-text">
+      We don't just serve food. We serve an experience — the sizzle, the smoke, the warmth of a table shared with people you love.
+    </p>
+    <div class="about-stats">
+      <div>
+        <div class="stat-num">6+</div>
+        <div class="stat-label">Years of fire</div>
+      </div>
+      <div>
+        <div class="stat-num">40k+</div>
+        <div class="stat-label">Happy guests</div>
+      </div>
+      <div>
+        <div class="stat-num">4.8★</div>
+        <div class="stat-label">Google rating</div>
+      </div>
+    </div>
+  </div>
+  <div class="about-visual reveal">
+    <div class="about-card about-card-1">
+      <div class="about-card-badge">
+        <span>UAE</span>
+        <small>Halal</small>
+      </div>
+      🔥
+    </div>
+    <div class="about-card about-card-2">🥩</div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-header reveal">
+    <p class="section-label">Signature Dishes</p>
+    <h2 class="section-title">The Menu</h2>
+  </div>
+  <div class="menu-grid reveal">
+    <div class="menu-item">
+      <div class="menu-tag">Signature</div>
+      <span class="menu-emoji">🥩</span>
+      <div class="menu-item-name">Ember Mixed Grill</div>
+      <div class="menu-item-desc">Lamb chops, chicken tikka, seekh kebab & shish tawook — grilled over live coal</div>
+      <div class="menu-item-price">85 <span>AED</span></div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-emoji">🍖</span>
+      <div class="menu-item-name">Lamb Ouzi</div>
+      <div class="menu-item-desc">Slow-cooked whole leg of lamb, fragrant rice, toasted nuts & caramelised onions</div>
+      <div class="menu-item-price">120 <span>AED</span></div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-tag">Chef's Pick</div>
+      <span class="menu-emoji">🔥</span>
+      <div class="menu-item-name">Smoked Beef Ribs</div>
+      <div class="menu-item-desc">12-hour smoked Australian beef ribs, house BBQ glaze, charred corn</div>
+      <div class="menu-item-price">145 <span>AED</span></div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-emoji">🍗</span>
+      <div class="menu-item-name">Afghani Chicken</div>
+      <div class="menu-item-desc">Whole chicken marinated in yoghurt, cardamom & saffron — charcoal grilled</div>
+      <div class="menu-item-price">55 <span>AED</span></div>
+    </div>
+    <div class="menu-item">
+      <span class="menu-emoji">🫕</span>
+      <div class="menu-item-name">Mutton Karahi</div>
+      <div class="menu-item-desc">Fresh-cut mutton, tomatoes, ginger & green chilli — cooked in cast iron wok</div>
+      <div class="menu-item-price">75 <span>AED</span></div>
+    </div>
+    <div class="menu-item">
+      <div class="menu-tag">New</div>
+      <span class="menu-emoji">🦐</span>
+      <div class="menu-item-name">Grilled Hammour</div>
+      <div class="menu-item-desc">Local UAE hammour fish, lemon butter, herbs & fire-roasted vegetables</div>
+      <div class="menu-item-price">95 <span>AED</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="section-header reveal">
+    <p class="section-label">Why Choose Us</p>
+    <h2 class="section-title">The Experience</h2>
+  </div>
+  <div class="exp-grid reveal">
+    <div class="exp-item">
+      <span class="exp-icon">🏅</span>
+      <div class="exp-title">100% Halal</div>
+      <div class="exp-desc">All our meats are certified halal, sourced from trusted UAE suppliers daily</div>
+    </div>
+    <div class="exp-item">
+      <span class="exp-icon">🔥</span>
+      <div class="exp-title">Live Coal Grill</div>
+      <div class="exp-desc">Every dish is cooked over real charcoal — no shortcuts, no gas</div>
+    </div>
+    <div class="exp-item">
+      <span class="exp-icon">👨‍👩‍👧</span>
+      <div class="exp-title">Family Sections</div>
+      <div class="exp-desc">Private family dining rooms available — comfortable and fully separated</div>
+    </div>
+    <div class="exp-item">
+      <span class="exp-icon">⚡</span>
+      <div class="exp-title">Fast Booking</div>
+      <div class="exp-desc">Reserve your table online in 60 seconds — instant AI confirmation email</div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="booking" id="booking">
+  <div class="booking-inner">
+    <div class="section-header reveal">
+      <p class="section-label">Reserve Your Table</p>
+      <h2 class="section-title">Book Now</h2>
+      <p style="opacity:0.5; font-size:14px; margin-top:16px; letter-spacing:1px;">Fill in the form below — we'll confirm your booking instantly by email</p>
+    </div>
+    <form class="booking-form reveal" id="bookingForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="Ahmed Al Mansoori" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="ahmed@example.com" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" placeholder="+971 50 000 0000" required>
+        </div>
+        <div class="form-group">
+          <label>Number of Guests</label>
+          <select required>
+            <option value="" disabled selected>Select guests</option>
+            <option>1 – 2 guests</option>
+            <option>3 – 4 guests</option>
+            <option>5 – 6 guests</option>
+            <option>7 – 10 guests</option>
+            <option>10+ guests (large group)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preferred Date</label>
+          <input type="date" required>
+        </div>
+        <div class="form-group">
+          <label>Preferred Time</label>
+          <select required>
+            <option value="" disabled selected>Select time</option>
+            <option>12:00 PM – 1:00 PM</option>
+            <option>1:00 PM – 2:00 PM</option>
+            <option>7:00 PM – 8:00 PM</option>
+            <option>8:00 PM – 9:00 PM</option>
+            <option>9:00 PM – 10:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Special Requests</label>
+          <textarea placeholder="Birthday celebration? Dietary requirements? Private room? Let us know..."></textarea>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn">
+        <span>CONFIRM RESERVATION</span>
+      </button>
+    </form>
+    <div class="success-msg" id="successMsg">
+      <div class="success-icon">🔥</div>
+      <div class="success-title">Reservation Received</div>
+      <div class="success-text">
+        Thank you for choosing Ember & Smoke.<br>
+        A personalized confirmation email is on its way to your inbox.<br><br>
+        We look forward to welcoming you.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">EMBER & SMOKE</div>
+    <p class="footer-desc">Premium grill house in the heart of Al Rashidiya, Ajman. Where every meal is crafted over live fire.</p>
+  </div>
+  <div>
+    <div class="footer-heading">Visit Us</div>
+    <ul class="footer-links">
+      <li>Al Rashidiya 1, Ajman</li>
+      <li>Near Dana Mall</li>
+      <li>+971 6 000 0000</li>
+      <li><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="87eee9e1e8c7e2eae5e2f5f4eae8ece2a9e6e2">[email&#160;protected]</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-heading">Hours</div>
+    <ul class="footer-links">
+      <li>Mon – Thu: 12PM – 11PM</li>
+      <li>Fri – Sat: 12PM – 12AM</li>
+      <li>Sunday: 1PM – 11PM</li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">© 2026 Ember & Smoke. All rights reserved. · Al Rashidiya, Ajman, UAE</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // FIRE PARTICLES
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (2 + Math.random() * 3) + 's';
+    p.style.animationDelay = (Math.random() * 4) + 's';
+    p.style.width = (2 + Math.random() * 4) + 'px';
+    p.style.height = p.style.width;
+    p.style.background = Math.random() > 0.5 ? '#c8410a' : '#c9a84c';
+    container.appendChild(p);
+  }
+
+  // FORM SUBMIT
+  document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const form = e.target;
+    const inputs = form.querySelectorAll('input, select, textarea');
+
+    const data = {
+      name: inputs[0].value,
+      email: inputs[1].value,
+      phone: inputs[2].value,
+      guests: inputs[3].value,
+      date: inputs[4].value,
+      time: inputs[5].value,
+      special_requests: inputs[6].value
+    };
+
+    await fetch('https://hook.eu1.make.com/yeu42obkcfofva5n3bp35ndwo2thccge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    form.style.display = 'none';
+    document.getElementById('successMsg').classList.add('show');
+    window.scrollTo({ top: document.getElementById('booking').offsetTop, behavior: 'smooth'
